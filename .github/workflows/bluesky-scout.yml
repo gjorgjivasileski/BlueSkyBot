@@ -1,0 +1,43 @@
+# Runs the read-only scout bot every 15 minutes and commits new posts.
+# Add repository secrets first: BLUESKY_HANDLE, BLUESKY_APP_PASSWORD.
+
+name: Bluesky Scout
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"   # every 15 minutes
+  workflow_dispatch:          # allows manual runs from the Actions tab
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bluesky-scout
+  cancel-in-progress: false
+
+jobs:
+  scout:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependency
+        run: pip install requests
+
+      - name: Run scout
+        env:
+          BLUESKY_HANDLE: ${{ secrets.BLUESKY_HANDLE }}
+          BLUESKY_APP_PASSWORD: ${{ secrets.BLUESKY_APP_PASSWORD }}
+        run: python bluesky_scout.py
+
+      - name: Commit new posts
+        run: |
+          git config user.name "bluesky-scout-bot"
+          git config user.email "actions@github.com"
+          git add bluesky-posts.json
+          git diff --cached --quiet && echo "No new posts" || git commit -m "scout: new bluesky posts"
+          git push

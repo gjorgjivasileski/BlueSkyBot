@@ -7,6 +7,10 @@ converts new posts into JSON entries, and appends them to its own
 output file in the repo (default: bluesky-posts.json). Set the
 SCOUT_OUTPUT env var to use a different filename.
 
+It also collects the posts the scout account has reposted ("retweets")
+into retweet-posts.json, so you can curate by reposting from the
+scout account.
+
 The scout account follows the accounts you want to aggregate.
 Everything is read-only on Bluesky: it never posts, likes, or follows.
 
@@ -29,6 +33,7 @@ except ImportError:
 
 BSKY_API = "https://bsky.social/xrpc"
 POSTS_FILE = Path(os.environ.get("SCOUT_OUTPUT", "bluesky-posts.json"))
+REPOSTS_FILE = Path(os.environ.get("SCOUT_REPOSTS_OUTPUT", "retweet-posts.json"))
 CATEGORIES_FILE = Path(__file__).resolve().parent / "categories.json"
 DEFAULT_CATEGORY = "Misc"
 PAGES = 3  # timeline pages per run (30 posts each)
@@ -101,6 +106,57 @@ def detect_content(item: dict) -> list[str]:
     return content
 
 
+def list_reposted_uris(token: str, handle: str, pages: int = 5) -> list[str]:
+    """List the URIs of posts the scout account has reposted (newest first)."""
+    uris = []
+    cursor = None
+    for _ in range(pages):
+        params = {"repo": handle, "collection": "app.bsky.feed.repost", "limit": 100}
+        if cursor:
+            params["cursor"] = cursor
+        resp = requests.get(
+            f"{BSKY_API}/com.atproto.repo.listRecords",
+            params=params,
+            headers={"Authorization": f"Bearer {token}"},
+            timeout=30,
+        )
+        resp.raise_for_status()
+        data = resp.json()
+        uris.extend(r["value"]["subject"] for r in data.get("records", []))
+        cursor = data.get("cursor")
+        if not cursor:
+            break
+    return uris
+
+
+def get_posts(token: str, uris: list[str]) -> list[dict]:
+    """Fetch full post views for a list of at:// URIs (batched)."""
+    posts = []
+    for i in range(0, len(uris), 25):  # getPosts accepts up to 25 per call
+        resp = requests.get(
+            f"{BSKY_API}/app.bsky.feed.getPosts",
+            params=[("uris", u) for u in uris[i:i + 25]],
+            headers={"Authorization": f"Bearer {token}"},
+            timeout=30,
+        )
+        resp.raise_for_status()
+        posts.extend(resp.json().get("posts", []))
+    return posts
+
+
+def convert_repost(post: dict, categories: dict) -> dict:
+    """Turn a reposted post view into an entry."""
+    record = post.get("record", {})
+    handle = post["author"].get("handle", "")
+    return {
+        "SN": "Bluesky",
+        "postURL": post_url(post),
+        "category": categories.get(handle, DEFAULT_CATEGORY),
+        "Date": record.get("createdAt", ""),
+        "Content": detect_content({"post": post}),
+    }
+
+
 def convert(item: dict, categories: dict) -> dict | None:
     """Turn a timeline item into a posts.json entry, or None to skip."""
     post = item["post"]
@@ -153,6 +209,23 @@ def main() -> None:
         POSTS_FILE.write_text(json.dumps(posts_doc, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
     print(f"Scout done: {len(fresh)} new posts added, {len(new_entries) - len(fresh)} already known.")
+
+    # Collect posts the scout account has reposted ("retweets")
+    repost_uris = list_reposted_uris(token, handle)
+    repost_doc = json.loads(REPOSTS_FILE.read_text(encoding="utf-8")) if REPOSTS_FILE.exists() else {"posts": []}
+    known_reposts = {p["postURL"] for p in repost_doc["posts"]}
+    repost_entries = [convert_repost(p, categories) for p in get_posts(token, repost_uris)]
+    fresh_reposts = [e for e in repost_entries if e["postURL"] not in known_reposts]
+
+    if fresh_reposts:
+        repost_doc["posts"] = sorted(
+            repost_doc["posts"] + fresh_reposts,
+            key=lambda p: p["Date"],
+            reverse=True,
+        )
+        REPOSTS_FILE.write_text(json.dumps(repost_doc, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+    print(f"Reposts done: {len(fresh_reposts)} new reposted posts added.")
 
 
 if __name__ == "__main__":

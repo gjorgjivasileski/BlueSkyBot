@@ -20,6 +20,8 @@ scout account's home timeline via the official AT Protocol API.
 ## Usage
 
 - Output lands in `bluesky-posts.json` (`{"posts": [...]}`, sorted newest first).
+- Posts the scout account **reposts** land in `retweet-posts.json` (same schema) —
+  repost from the scout account to curate/highlight a post.
 - Map source accounts to categories in `categories.json`; unmapped handles get `"Misc"`.
 - Run manually from the Actions tab (`Bluesky Scout` → `Run workflow`), or locally:
 

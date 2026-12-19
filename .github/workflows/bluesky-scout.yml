@@ -41,4 +41,5 @@ jobs:
           git add bluesky-posts.json
           git add retweet-posts.json 2>/dev/null || echo "No retweet file yet"
           git diff --cached --quiet && echo "No new posts" || git commit -m "scout: new bluesky posts"
+          git pull --rebase origin main
           git push

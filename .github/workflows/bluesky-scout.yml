@@ -38,6 +38,6 @@ jobs:
         run: |
           git config user.name "bluesky-scout-bot"
           git config user.email "actions@github.com"
-          git add bluesky-posts.json
+          git add bluesky-posts.json retweet-posts.json
           git diff --cached --quiet && echo "No new posts" || git commit -m "scout: new bluesky posts"
           git push

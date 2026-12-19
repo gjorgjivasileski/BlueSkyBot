@@ -15,7 +15,7 @@ scout account's home timeline via the official AT Protocol API.
 3. Add two repository secrets (Settings → Secrets and variables → Actions):
    - `BLUESKY_HANDLE` — e.g. `my-scout.bsky.social`
    - `BLUESKY_APP_PASSWORD` — the app password
-4. Enable Actions (on by default). The workflow runs every 8 hours.
+4. Enable Actions (on by default). The workflow runs every 5 minutes.
 
 ## Usage
 

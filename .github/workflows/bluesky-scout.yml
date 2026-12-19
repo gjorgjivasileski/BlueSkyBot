@@ -1,11 +1,11 @@
-# Runs the read-only scout bot every 8 hours and commits new posts.
+# Runs the read-only scout bot every 5 minutes and commits new posts.
 # Add repository secrets first: BLUESKY_HANDLE, BLUESKY_APP_PASSWORD.
 
 name: Bluesky Scout
 
 on:
   schedule:
-    - cron: "0 */8 * * *"   # every 8 hours (00:00, 08:00, 16:00 UTC)
+    - cron: "*/5 * * * *"   # every 5 minutes
   workflow_dispatch:          # allows manual runs from the Actions tab
 
 permissions:
@@ -38,6 +38,7 @@ jobs:
         run: |
           git config user.name "bluesky-scout-bot"
           git config user.email "actions@github.com"
-          git add bluesky-posts.json retweet-posts.json
+          git add bluesky-posts.json
+          git add retweet-posts.json 2>/dev/null || echo "No retweet file yet"
           git diff --cached --quiet && echo "No new posts" || git commit -m "scout: new bluesky posts"
           git push

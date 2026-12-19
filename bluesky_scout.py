@@ -122,7 +122,7 @@ def list_reposted_uris(token: str, handle: str, pages: int = 5) -> list[str]:
         )
         resp.raise_for_status()
         data = resp.json()
-        uris.extend(r["value"]["subject"] for r in data.get("records", []))
+        uris.extend(r["value"]["subject"]["uri"] for r in data.get("records", []))
         cursor = data.get("cursor")
         if not cursor:
             break

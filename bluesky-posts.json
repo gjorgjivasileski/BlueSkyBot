@@ -2,6 +2,24 @@
   "posts": [
     {
       "SN": "Bluesky",
+      "postURL": "https://bsky.app/profile/chicagovtfloor.bsky.social/post/3n54l3hfnp22u",
+      "category": "Misc",
+      "Date": "2026-12-20T17:42:12.037Z",
+      "Content": [
+        "Image"
+      ]
+    },
+    {
+      "SN": "Bluesky",
+      "postURL": "https://bsky.app/profile/proptermalone.bsky.social/post/3n54jzjncec2j",
+      "category": "Misc",
+      "Date": "2026-12-20T17:23:13.566Z",
+      "Content": [
+        "Link"
+      ]
+    },
+    {
+      "SN": "Bluesky",
       "postURL": "https://bsky.app/profile/jimbenton.bsky.social/post/3n54cl53los2w",
       "category": "Misc",
       "Date": "2026-12-20T15:09:54.446Z",

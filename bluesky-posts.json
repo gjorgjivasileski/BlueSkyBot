@@ -2,6 +2,15 @@
   "posts": [
     {
       "SN": "Bluesky",
+      "postURL": "https://bsky.app/profile/gjorgji.bsky.social/post/3n657r5syhc2p",
+      "category": "Misc",
+      "Date": "2027-01-02T17:17:26.679Z",
+      "Content": [
+        "Text"
+      ]
+    },
+    {
+      "SN": "Bluesky",
       "postURL": "https://bsky.app/profile/ljube.bsky.social/post/3n64i3bcyiq2v",
       "category": "Misc",
       "Date": "2027-01-02T10:13:35.969Z",
@@ -43,6 +52,15 @@
       "Date": "2027-01-02T10:00:35.411Z",
       "Content": [
         "Link"
+      ]
+    },
+    {
+      "SN": "Bluesky",
+      "postURL": "https://bsky.app/profile/nemounruhe.bsky.social/post/3n64ao6dudk2w",
+      "category": "Misc",
+      "Date": "2027-01-02T08:01:00.566Z",
+      "Content": [
+        "Image"
       ]
     },
     {
